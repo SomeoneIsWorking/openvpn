@@ -59,7 +59,7 @@ enum tun_driver_type
 #define DCO_WIN_REFERENCE_STRING "ovpn-dco"
 #endif
 
-#if defined(_WIN32) || defined(TARGET_ANDROID) || defined(DHCP_UNIT_TEST)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN) || defined(DHCP_UNIT_TEST)
 
 /* time constants for --ip-win32 adaptive */
 #define IPW32_SET_ADAPTIVE_DELAY_WINDOW 300
@@ -139,7 +139,7 @@ struct tuntap_options
 
     struct in6_addr dns6[N_DHCP_ADDR];
     unsigned int dns6_len;
-#if defined(TARGET_ANDROID)
+#if defined(MANAGEMENT_TUN)
     const char *http_proxy;
     int http_proxy_port;
 #endif
@@ -152,14 +152,14 @@ struct tuntap_options
     int txqueuelen;
 };
 
-#else  /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#else  /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
 
 struct tuntap_options
 {
     int dummy; /* not used */
 };
 
-#endif /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#endif /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
 
 /*
  * Define a TUN/TAP dev.
@@ -357,7 +357,9 @@ ifconfig_order(const struct tuntap *tt)
     {
         return IFCONFIG_BEFORE_TUN_OPEN;
     }
-#if defined(TARGET_LINUX)
+#if defined(MANAGEMENT_TUN)
+    return IFCONFIG_BEFORE_TUN_OPEN;
+#elif defined(TARGET_LINUX)
     return IFCONFIG_AFTER_TUN_OPEN;
 #elif defined(TARGET_SOLARIS)
     return IFCONFIG_AFTER_TUN_OPEN;
@@ -369,8 +371,6 @@ ifconfig_order(const struct tuntap *tt)
     return IFCONFIG_AFTER_TUN_OPEN;
 #elif defined(_WIN32)
     return IFCONFIG_AFTER_TUN_OPEN;
-#elif defined(TARGET_ANDROID)
-    return IFCONFIG_BEFORE_TUN_OPEN;
 #else /* if defined(TARGET_LINUX) */
     return IFCONFIG_DEFAULT;
 #endif
@@ -387,7 +387,7 @@ route_order(const struct tuntap *tt)
     {
         return ROUTE_BEFORE_TUN;
     }
-#if defined(TARGET_ANDROID)
+#if defined(MANAGEMENT_TUN)
     return ROUTE_BEFORE_TUN;
 #else
     return ROUTE_ORDER_DEFAULT;

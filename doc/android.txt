@@ -2,6 +2,11 @@ This file documents the support in OpenVPN for Android using the
 VPNService API (https://developer.android.com/reference/android/net/VpnService)
 that has been introduced in Android 4.0 (API 14).
 
+Other platforms get the same management-owned tun with --enable-management-tun (CMake:
+ENABLE_MANAGEMENT_TUN): the tun fd comes over the management socket and ifconfig, routes and
+DNS are reported to the client instead of applied, so OpenVPN needs no root and changes no
+system routes. The code paths are under MANAGEMENT_TUN, defined on Android and with that option.
+
 This support is primarily used in the "OpenVPN for Android" app
 (https://github.com/schwabe/ics-openvpn). For building see the developer
 README: https://github.com/schwabe/ics-openvpn/blob/master/doc/README.txt

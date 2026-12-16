@@ -1817,8 +1817,8 @@ options_postprocess_verify_ce(const struct options *options, const struct connec
 #define USAGE_VALID_SERVER_PROTOS            \
     "--mode server currently only supports " \
     "--proto values of udp, tcp-server, tcp4-server, or tcp6-server"
-#ifdef TARGET_ANDROID
-        msg(M_FATAL, "--mode server not supported on Android");
+#ifdef MANAGEMENT_TUN
+        msg(M_FATAL, "--mode server not supported when the management client owns the tun");
 #endif
         if (!(dev == DEV_TYPE_TUN || dev == DEV_TYPE_TAP))
         {
@@ -2812,7 +2812,7 @@ options_process_mutate_prf(struct options *o)
     }
 }
 
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
 /**
  * @brief Postprocess DNS related settings
  *
@@ -2924,7 +2924,7 @@ tuntap_options_postprocess_dns(struct options *o)
     }
 }
 
-#else  /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#else  /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
 
 /**
  * @brief Postprocess DNS related settings
@@ -3076,7 +3076,7 @@ dhcp_options_postprocess_dns(struct options *o, struct env_set *es)
 
     gc_free(&gc);
 }
-#endif /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#endif /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
 /**
  * Sets the internal hash maps sizes according to the max_clients
  *
@@ -3274,7 +3274,7 @@ options_postprocess_mutate(struct options *o, struct env_set *es)
     }
     else
     {
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
         tuntap_options_postprocess_dns(o);
 #else
         dhcp_options_postprocess_dns(o, es);
@@ -3319,7 +3319,7 @@ options_postprocess_pull(struct options *o, struct env_set *es)
     if (success)
     {
         dns_options_postprocess_pull(&o->dns_options);
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
         tuntap_options_postprocess_dns(o);
 #else
         dhcp_options_postprocess_dns(o, es);
@@ -3747,7 +3747,7 @@ remove_option(struct context *c, struct options *options, char *p[], bool is_inl
         VERIFY_PERMISSION(OPT_P_ROUTE);
         options->block_ipv6 = false;
     }
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
     else if (streq(p[0], "dhcp-option") && !p[1])
     {
         struct tuntap_options *o = &options->tuntap_options;
@@ -3772,12 +3772,12 @@ remove_option(struct context *c, struct options *options, char *p[], bool is_inl
         o->dhcp_options = 0;
         CLEAR(options->dns_options.from_dhcp);
 
-#if defined(TARGET_ANDROID)
+#if defined(MANAGEMENT_TUN)
         o->http_proxy_port = 0;
         o->http_proxy = NULL;
 #endif
     }
-#endif /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#endif /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
 #ifdef _WIN32
     else if (streq(p[0], "block-outside-dns") && !p[1])
     {
@@ -4049,7 +4049,7 @@ update_option(struct context *c, struct options *options, char *p[], bool is_inl
             options->push_update_options_found |= OPT_P_U_DNS;
         }
     }
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
     else if (streq(p[0], "dhcp-option") && p[1] && !p[3])
     {
         if (!(options->push_update_options_found & OPT_P_U_DHCP))
@@ -4076,14 +4076,14 @@ update_option(struct context *c, struct options *options, char *p[], bool is_inl
             o->dhcp_options = 0;
 
             CLEAR(options->dns_options.from_dhcp);
-#if defined(TARGET_ANDROID)
+#if defined(MANAGEMENT_TUN)
             o->http_proxy_port = 0;
             o->http_proxy = NULL;
 #endif
             options->push_update_options_found |= OPT_P_U_DHCP;
         }
     }
-#else  /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#else  /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
     else if (streq(p[0], "dhcp-option") && p[1] && !p[3])
     {
         if (!(options->push_update_options_found & OPT_P_U_DHCP))
@@ -4093,7 +4093,7 @@ update_option(struct context *c, struct options *options, char *p[], bool is_inl
             options->push_update_options_found |= OPT_P_U_DHCP;
         }
     }
-#endif /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#endif /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
     add_option(options, p, is_inline, file, line, level, msglevel, permission_mask,
                option_types_found, es);
     return;
@@ -6539,7 +6539,7 @@ add_option(struct options *options, char *p[], bool is_inline, const char *file,
     else if (streq(p[0], "dhcp-option") && p[1])
     {
         struct dhcp_options *dhcp = &options->dns_options.from_dhcp;
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
         struct tuntap_options *o = &options->tuntap_options;
 #endif
         VERIFY_PERMISSION(OPT_P_DHCPDNS);
@@ -6589,7 +6589,7 @@ add_option(struct options *options, char *p[], bool is_inline, const char *file,
                 dhcp_optional = true;
             }
         }
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
         else if (streq(p[1], "NBS") && p[2] && !p[3])
         {
             o->netbios_scope = p[2];
@@ -6626,7 +6626,7 @@ add_option(struct options *options, char *p[], bool is_inline, const char *file,
             o->disable_nbt = 1;
             o->dhcp_options |= DHCP_OPTIONS_DHCP_REQUIRED;
         }
-#if defined(TARGET_ANDROID)
+#if defined(MANAGEMENT_TUN)
         else if (streq(p[1], "PROXY_HTTP") && p[3] && !p[4])
         {
             o->http_proxy_port = positive_atoi(p[3], msglevel);
@@ -6639,13 +6639,13 @@ add_option(struct options *options, char *p[], bool is_inline, const char *file,
                 p[1]);
             goto err;
         }
-#else  /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#else  /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
         setenv_foreign_option(options, p[1], p[2], es);
-#endif /* if defined(_WIN32) || defined(TARGET_ANDROID) */
+#endif /* if defined(_WIN32) || defined(MANAGEMENT_TUN) */
 
         if (dhcp_optional)
         {
-#if defined(_WIN32) || defined(TARGET_ANDROID)
+#if defined(_WIN32) || defined(MANAGEMENT_TUN)
             o->dhcp_options |= DHCP_OPTIONS_DHCP_OPTIONAL;
 #endif
         }

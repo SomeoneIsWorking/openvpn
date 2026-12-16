@@ -1449,7 +1449,7 @@ man_remote(struct management *man, const char **p)
     }
 }
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
 static void
 man_network_change(struct management *man, bool samenetwork)
 {
@@ -1581,7 +1581,7 @@ man_dispatch_command(struct management *man, struct status_output *so, const cha
             man_signal(man, p[1]);
         }
     }
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
     else if (streq(p[0], "network-change"))
     {
         bool samenetwork = false;
@@ -2343,7 +2343,7 @@ man_io_error(struct management *man, const char *prefix)
     }
 }
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
 static ssize_t
 man_send_with_fd(int fd, const void *ptr, size_t nbytes, int flags, int sendfd)
 {
@@ -2480,7 +2480,7 @@ managment_android_persisttun_action(struct management *man)
 }
 
 
-#endif /* ifdef TARGET_ANDROID */
+#endif /* ifdef MANAGEMENT_TUN */
 
 static ssize_t
 man_read(struct management *man)
@@ -2491,14 +2491,14 @@ man_read(struct management *man)
     unsigned char buf[256];
     ssize_t len = 0;
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
     int fd;
     len = man_recv_with_fd(man->connection.sd_cli, buf, sizeof(buf), MSG_NOSIGNAL, &fd);
     if (fd >= 0)
     {
         man->connection.lastfdreceived = fd;
     }
-#else /* ifdef TARGET_ANDROID */
+#else /* ifdef MANAGEMENT_TUN */
     len = recv(man->connection.sd_cli, (void *)buf, sizeof(buf), MSG_NOSIGNAL);
 #endif
 
@@ -2587,7 +2587,7 @@ man_write(struct management *man)
     if (buf && BLEN(buf))
     {
         const int len = min_int(size_hint, BLEN(buf));
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
         if (man->connection.fdtosend > 0)
         {
             sent = man_send_with_fd(man->connection.sd_cli, CBPTR(buf), len, MSG_NOSIGNAL,

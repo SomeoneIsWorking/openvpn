@@ -212,7 +212,7 @@ addr_defined(const struct openvpn_sockaddr *addr)
     }
 }
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
 static inline bool
 addr_local(const struct sockaddr *addr)
 {

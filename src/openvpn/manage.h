@@ -198,7 +198,7 @@ struct management_callback
                     struct buffer_list *msg);
     bool (*proxy_cmd)(void *arg, const char **p);
     bool (*remote_cmd)(void *arg, const char **p);
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
     int (*network_change)(void *arg, bool samenetwork);
 #endif
     unsigned int (*remote_entry_count)(void *arg);
@@ -332,7 +332,7 @@ struct man_connection
     int up_query_mode;
     struct user_pass up_query;
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
     int fdtosend;
     int lastfdreceived;
 #endif
@@ -376,7 +376,7 @@ void management_clear_callback(struct management *man);
 bool management_query_user_pass(struct management *man, struct user_pass *up, const char *type,
                                 const unsigned int flags, const char *static_challenge);
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
 bool management_android_control(const struct management *man, const char *command, const char *msg);
 
 #define ANDROID_KEEP_OLD_TUN      1

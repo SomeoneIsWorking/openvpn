@@ -103,7 +103,7 @@ print_bypass_addresses(const struct route_bypass *rb)
 #define RTA_SUCCESS 1 /* route addition succeeded */
 #define RTA_EEXIST  2 /* route not added as it already exists */
 
-#ifndef TARGET_ANDROID
+#ifndef MANAGEMENT_TUN
 static bool
 add_bypass_address(struct route_bypass *rb, const in_addr_t a)
 {
@@ -561,7 +561,7 @@ add_block_local_item(struct route_list *rl, const struct route_gateway_address *
 static void
 add_block_local_routes(struct route_list *rl)
 {
-#ifndef TARGET_ANDROID
+#ifndef MANAGEMENT_TUN
     /* add bypass for gateway addr */
     add_bypass_address(&rl->spec.bypass, rl->rgi.gateway.addr);
 #endif
@@ -814,7 +814,7 @@ init_route_ipv6_list(struct route_ipv6_list *rl6, const struct route_ipv6_option
                 r6->next = rl6->routes_ipv6;
                 rl6->routes_ipv6 = r6;
 
-#ifndef TARGET_ANDROID
+#ifndef MANAGEMENT_TUN
                 /* On Android the VPNService protect function call will take of
                  * avoiding routing loops, so ignore this part and let
                  * need_remote_ipv6_route always evaluate to false
@@ -963,7 +963,7 @@ redirect_default_route_to_vpn(struct route_list *rl, const struct tuntap *tt, un
         }
         else
         {
-#ifndef TARGET_ANDROID
+#ifndef MANAGEMENT_TUN
             if (rl->flags & RG_AUTO_LOCAL)
             {
                 const int tla = rl->spec.remote_host_local;
@@ -998,7 +998,7 @@ redirect_default_route_to_vpn(struct route_list *rl, const struct tuntap *tt, un
                     dmsg(D_ROUTE, "ROUTE remote_host protocol differs from tunneled");
                 }
             }
-#endif /* ifndef TARGET_ANDROID */
+#endif /* ifndef MANAGEMENT_TUN */
 
             /* route DHCP/DNS server traffic through original default gateway */
             ret = add_bypass_routes(&rl->spec.bypass, rl->rgi.gateway.addr, tt, flags, &rl->rgi, es,
@@ -1436,7 +1436,7 @@ local_route(in_addr_t network, in_addr_t netmask, in_addr_t gateway,
 
 /* Return true if the "on-link" form of the route should be used.  This is when the gateway for
  * a route is specified as an interface rather than an address. */
-#if defined(TARGET_LINUX) || defined(_WIN32) || defined(TARGET_DARWIN)
+#if defined(TARGET_LINUX) || defined(_WIN32) || (defined(TARGET_DARWIN) && !defined(MANAGEMENT_TUN))
 static inline bool
 is_on_link(const int is_local_route, const unsigned int flags, const struct route_gateway_info *rgi)
 {
@@ -1505,7 +1505,7 @@ add_route(struct route_ipv4 *r, const struct tuntap *tt, unsigned int flags,
         status = RTA_ERROR;
     }
 
-#elif defined(TARGET_ANDROID)
+#elif defined(MANAGEMENT_TUN)
     char out[128];
 
     if (rgi)
@@ -1860,7 +1860,7 @@ add_route_ipv6(struct route_ipv6 *r6, const struct tuntap *tt, unsigned int flag
         status = RTA_ERROR;
     }
 
-#elif defined(TARGET_ANDROID)
+#elif defined(MANAGEMENT_TUN)
     char out[64];
 
     snprintf(out, sizeof(out), "%s/%u %s", network, r6->netbits, device);
@@ -2103,7 +2103,7 @@ delete_route(struct route_ipv4 *r, const struct tuntap *tt, unsigned int flags,
     argv_msg(D_ROUTE, &argv);
     openvpn_execve_check(&argv, es, 0, "ERROR: DragonFly route delete command failed");
 
-#elif defined(TARGET_DARWIN)
+#elif defined(TARGET_DARWIN) && !defined(MANAGEMENT_TUN)
 
     if (is_on_link(is_local_route, flags, rgi))
     {
@@ -2125,7 +2125,7 @@ delete_route(struct route_ipv4 *r, const struct tuntap *tt, unsigned int flags,
     argv_msg(D_ROUTE, &argv);
     openvpn_execve_check(&argv, es, 0, "ERROR: OpenBSD/NetBSD route delete command failed");
 
-#elif defined(TARGET_ANDROID)
+#elif defined(MANAGEMENT_TUN)
     /* Avoids the unused variables warnings that all other platforms use
      * by adding them to the error message. */
     msg(D_ROUTE_DEBUG, "Deleting routes on Android is not possible/not "
@@ -2274,7 +2274,7 @@ delete_route_ipv6(const struct route_ipv6 *r6, const struct tuntap *tt, const st
     argv_msg(D_ROUTE, &argv);
     openvpn_execve_check(&argv, es, 0, "ERROR: *BSD route delete -inet6 command failed");
 
-#elif defined(TARGET_DARWIN)
+#elif defined(TARGET_DARWIN) && !defined(MANAGEMENT_TUN)
 
     argv_printf(&argv, "%s delete -inet6 %s -prefixlen %d", ROUTE_PATH, network, r6->netbits);
 
@@ -2311,7 +2311,7 @@ delete_route_ipv6(const struct route_ipv6 *r6, const struct tuntap *tt, const st
     argv_msg(D_ROUTE, &argv);
     openvpn_execve_check(&argv, es, 0, "ERROR: AIX route add command failed");
 
-#elif defined(TARGET_ANDROID)
+#elif defined(MANAGEMENT_TUN)
     msg(D_ROUTE_DEBUG, "Deleting routes on Android is not possible/not "
                        "needed. The VpnService API allows routes to be set "
                        "on connect only and will clean up automatically. "
@@ -3045,7 +3045,7 @@ show_routes(msglvl_t msglevel)
     gc_free(&gc);
 }
 
-#elif defined(TARGET_ANDROID)
+#elif defined(MANAGEMENT_TUN)
 
 void
 get_default_gateway(struct route_gateway_info *rgi, in_addr_t dest, openvpn_net_ctx_t *ctx)

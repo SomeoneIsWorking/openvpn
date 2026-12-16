@@ -1066,7 +1066,7 @@ do_ifconfig_ipv6(struct tuntap *tt, const char *ifname, int tun_mtu, const struc
     {
         msg(M_FATAL, "Linux can't add IPv6 to interface %s", ifname);
     }
-#elif defined(TARGET_ANDROID)
+#elif defined(MANAGEMENT_TUN)
     char out6[64];
 
     snprintf(out6, sizeof(out6), "%s/%d %d", ifconfig_ipv6_local, tt->netbits_ipv6, tun_mtu);
@@ -1236,7 +1236,7 @@ static void
 do_ifconfig_ipv4(struct tuntap *tt, const char *ifname, int tun_mtu, const struct env_set *es,
                  openvpn_net_ctx_t *ctx)
 {
-#if !defined(_WIN32) && !defined(TARGET_ANDROID)
+#if !defined(_WIN32) && !defined(MANAGEMENT_TUN)
     /*
      * We only handle TUN/TAP devices here, not --dev null devices.
      */
@@ -1281,7 +1281,7 @@ do_ifconfig_ipv4(struct tuntap *tt, const char *ifname, int tun_mtu, const struc
             msg(M_FATAL, "Linux can't add IP to interface %s", ifname);
         }
     }
-#elif defined(TARGET_ANDROID)
+#elif defined(MANAGEMENT_TUN)
     char out[64];
 
     snprintf(out, sizeof(out), "%s %s %d %s", ifconfig_local, ifconfig_remote_netmask, tun_mtu,
@@ -1682,7 +1682,8 @@ clear_tuntap(struct tuntap *tuntap)
 #endif
 }
 
-#if defined(TARGET_FREEBSD) || defined(TARGET_DRAGONFLY) || defined(TARGET_NETBSD) || defined(TARGET_OPENBSD) || defined(TARGET_DARWIN)
+#if defined(TARGET_FREEBSD) || defined(TARGET_DRAGONFLY) || defined(TARGET_NETBSD) || defined(TARGET_OPENBSD) \
+    || (defined(TARGET_DARWIN) && !defined(MANAGEMENT_TUN))
 
 /*
  * BSDs and Mac OS X when using utun
@@ -1788,7 +1789,7 @@ read_tun(const struct tuntap *tt, uint8_t *buf, int len)
 }
 #endif
 
-#endif /* if defined(TARGET_FREEBSD) || defined(TARGET_DRAGONFLY) || defined(TARGET_NETBSD) || defined (TARGET_OPENBSD) || defined(TARGET_DARWIN) */
+#endif /* BSD tun header framing */
 
 bool
 tun_name_is_fixed(const char *dev)
@@ -1805,7 +1806,7 @@ tun_dco_enabled(const struct tuntap *tt)
 #endif
 
 
-#if !(defined(_WIN32) || defined(TARGET_LINUX) || defined(TARGET_SOLARIS) || defined(TARGET_ANDROID))
+#if !(defined(_WIN32) || defined(TARGET_LINUX) || defined(TARGET_SOLARIS) || defined(MANAGEMENT_TUN))
 static void
 open_tun_generic(const char *dev, const char *dev_type, const char *dev_node, struct tuntap *tt)
 {
@@ -1967,7 +1968,7 @@ close_tun_generic(struct tuntap *tt)
 }
 #endif /* !_WIN32 */
 
-#if defined(TARGET_ANDROID)
+#if defined(MANAGEMENT_TUN)
 void
 open_tun(const char *dev, const char *dev_type, const char *dev_node, struct tuntap *tt,
          openvpn_net_ctx_t *ctx)
@@ -6305,4 +6306,4 @@ read_tun(const struct tuntap *tt, uint8_t *buf, int len)
     return read(tt->fd, buf, len);
 }
 
-#endif                       /* if defined (TARGET_ANDROID) */
+#endif                       /* if defined (MANAGEMENT_TUN) */

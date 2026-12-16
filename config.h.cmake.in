@@ -5,6 +5,9 @@
 /* Enable async push */
 #cmakedefine ENABLE_ASYNC_PUSH
 
+/* The management client owns the tun device, routes and DNS */
+#cmakedefine ENABLE_MANAGEMENT_TUN
+
 /* Use mbed TLS library */
 #cmakedefine ENABLE_CRYPTO_MBEDTLS
 

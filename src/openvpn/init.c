@@ -1738,7 +1738,7 @@ can_preserve_tun(const struct tuntap *tt)
     {
         return false;
     }
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
     return false;
 #else
     return is_tun_type_set(tt);
@@ -1837,7 +1837,7 @@ do_open_tun(struct context *c, int *error_flags)
 
     if (!can_preserve_tun(c->c1.tuntap))
     {
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
         /* If we emulate persist-tun on android we still have to open a new tun and
          * then close the old */
         int oldtunfd = -1;
@@ -1900,7 +1900,7 @@ do_open_tun(struct context *c, int *error_flags)
                                    c->c1.tuntap, c->plugins, c->c2.es, &c->net_ctx);
             *error_flags |= (status ? 0 : ISC_ROUTE_ERRORS);
         }
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
         /* Store the old fd inside the fd so open_tun can use it */
         c->c1.tuntap->fd = oldtunfd;
 #endif
@@ -4281,7 +4281,7 @@ management_show_net_callback(void *arg, const msglvl_t msglevel)
 #endif
 }
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
 int
 management_callback_network_change(void *arg, bool samenetwork)
 {
@@ -4327,7 +4327,7 @@ management_callback_network_change(void *arg, bool samenetwork)
         return -2;
     }
 }
-#endif /* ifdef TARGET_ANDROID */
+#endif /* ifdef MANAGEMENT_TUN */
 
 static bool
 management_acc_msg(void *arg,
@@ -4365,7 +4365,7 @@ init_management_callback_p2p(struct context *c)
         cb.remote_cmd = management_callback_remote_cmd;
         cb.send_cc_message = management_callback_send_cc_message;
         cb.acc_msg = management_acc_msg;
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
         cb.network_change = management_callback_network_change;
 #endif
         cb.remote_entry_count = management_callback_remote_entry_count;

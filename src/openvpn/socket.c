@@ -370,7 +370,7 @@ create_socket(struct link_socket *sock, struct addrinfo *addr)
     }
 }
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
 static void
 protect_fd_nonlocal(int fd, const struct sockaddr *addr)
 {
@@ -610,7 +610,7 @@ openvpn_connect(socket_descriptor_t sd, const struct sockaddr *remote, int conne
 {
     int status = 0;
 
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
     protect_fd_nonlocal(sd, remote);
 #endif
     set_nonblock(sd);
@@ -1411,7 +1411,7 @@ link_socket_init_phase2(struct context *c, struct link_socket *sock)
     {
         phase2_socks_client(sock, sig_info);
     }
-#ifdef TARGET_ANDROID
+#ifdef MANAGEMENT_TUN
     if (sock->sd != -1)
     {
         protect_fd_nonlocal(sock->sd, &sock->info.lsa->actual.dest.addr.sa);

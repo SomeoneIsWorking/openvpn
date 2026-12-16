@@ -23,6 +23,11 @@
 #ifndef SYSHEAD_H
 #define SYSHEAD_H
 
+/* The management client owns the tun device, routes and DNS (Android, --enable-management-tun) */
+#if defined(TARGET_ANDROID) || defined(ENABLE_MANAGEMENT_TUN)
+#define MANAGEMENT_TUN 1
+#endif
+
 #include "compat.h"
 #include <stdbool.h>
 

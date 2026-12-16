@@ -120,6 +120,13 @@ AC_ARG_ENABLE(
 )
 
 AC_ARG_ENABLE(
+	[management-tun],
+	[AS_HELP_STRING([--enable-management-tun], [the management client owns the tun device: it is passed over the management socket, and ifconfig, routes and DNS are reported to the client instead of applied, as on Android @<:@default=no@:>@])],
+	,
+	[enable_management_tun="no"]
+)
+
+AC_ARG_ENABLE(
 	[port-share],
 	[AS_HELP_STRING([--disable-port-share], [disable TCP server port-share support (--port-share) @<:@default=yes@:>@])],
 	,
@@ -1122,6 +1129,10 @@ fi
 AC_MSG_RESULT([${GIT_CHECKOUT}])
 
 test "${enable_management}" = "yes" && AC_DEFINE([ENABLE_MANAGEMENT], [1], [Enable management server capability])
+if test "${enable_management_tun}" = "yes"; then
+	test "${enable_management}" = "yes" || AC_MSG_ERROR([--enable-management-tun needs the management interface])
+	AC_DEFINE([ENABLE_MANAGEMENT_TUN], [1], [The management client owns the tun device, routes and DNS])
+fi
 test "${enable_debug}" = "yes" && AC_DEFINE([ENABLE_DEBUG], [1], [Enable debugging support])
 test "${enable_small}" = "yes" && AC_DEFINE([ENABLE_SMALL], [1], [Enable smaller executable size])
 test "${enable_fragment}" = "yes" && AC_DEFINE([ENABLE_FRAGMENT], [1], [Enable internal fragmentation support])
